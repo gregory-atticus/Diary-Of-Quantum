@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diary Anak Kuantum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Short+Stack&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFEF9;
+    --line-blue:#AFCDEA;
+    --margin-red:#E67C7C;
+    --ink:#1B1B1B;
+    --ink2:#333333;
+    --purple:#5B3E96;
+    --blue:#2E6FD9;
+    --pink:#E85D9A;
+    --yellow:#FFD23F;
+    --green:#3E9B6F;
+    --pencil:#8A8577;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:#CBB994;
+    font-family:'Short Stack', cursive;
+    color:var(--ink);
+    font-size:19px;
+  }
+  svg.filters{position:absolute;width:0;height:0;}
+
+  .page{
+    max-width:900px;
+    margin:0 auto;
+    background:
+      repeating-linear-gradient(var(--paper) 0px, var(--paper) 33px, var(--line-blue) 34px),
+      var(--paper);
+    background-position: 0 190px;
+    position:relative;
+    padding:0 40px 40px 70px;
+    box-shadow:0 0 50px rgba(0,0,0,0.4);
+    border-left:3px solid var(--margin-red);
+    margin-left:8px;
+  }
+  .page::before{ /* spiral binding */
+    content:"";
+    position:absolute;
+    left:-8px; top:0; bottom:0; width:34px;
+    background-image: radial-gradient(circle at 8px 16px, #fff 5px, #a99f89 6px, transparent 7px);
+    background-size: 34px 42px;
+    background-repeat: repeat-y;
+    opacity:0.9;
+    z-index:2;
+  }
+
+  /* ===== COVER BAND (mimics the book spine/cover) ===== */
+  .coverband{
+    margin:0 -40px 0 -70px;
+    padding:34px 40px 34px 90px;
+    background: linear-gradient(115deg, var(--purple) 0%, var(--purple) 45%, var(--blue) 100%);
+    position:relative;
+    overflow:hidden;
+  }
+  .coverband::after{ /* star texture like the book cover */
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,0.6) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 90px 80px, rgba(255,255,255,0.5) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 160px 40px, rgba(255,255,255,0.5) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 260px 100px, rgba(255,255,255,0.4) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 340px 20px, rgba(255,255,255,0.5) 100%, transparent);
+    background-repeat:repeat;
+    background-size:380px 130px;
+    opacity:0.8;
+  }
+  h1.title{
+    font-family:'Permanent Marker', cursive;
+    font-size:50px;
+    color:#fff;
+    text-shadow: 0 0 8px rgba(0,0,0,0.35), 3px 3px 0 rgba(0,0,0,0.25);
+    margin:6px 0 0;
+    line-height:1.05;
+    position:relative;
+    z-index:1;
+  }
+  .eyebrow{
+    font-family:'Short Stack', cursive;
+    font-size:16px;
+    letter-spacing:2px;
+    color:#EADFFF;
+    text-transform:uppercase;
+    position:relative; z-index:1;
+  }
+  .subtitle{
+    font-family:'Short Stack', cursive;
+    font-size:18px;
+    color:#F1E9FF;
+    margin-top:8px;
+    position:relative; z-index:1;
+    max-width:520px;
+  }
+  .badge{
+    position:absolute;
+    top:20px; right:24px;
+    width:110px; height:110px;
+    background:var(--yellow);
+    border-radius:50%;
+    border:3px solid #fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-family:'Short Stack', cursive;
+    font-weight:700;
+    font-size:13px;
+    color:var(--ink);
+    transform:rotate(10deg);
+    box-shadow:0 3px 10px rgba(0,0,0,0.3);
+    z-index:2;
+    line-height:1.25;
+  }
+
+  .mascot-strip{
+    display:flex;
+    align-items:flex-end;
+    gap:14px;
+    margin:18px 0 8px;
+  }
+  .mascot-strip svg{ flex-shrink:0; }
+
+  .doodle-svg{ filter:url(#wobble); }
+
+  nav.tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:26px 0 10px;
+  }
+  nav.tabs a{
+    font-family:'Short Stack', cursive;
+    font-weight:700;
+    font-size:15px;
+    text-decoration:none;
+    color:var(--ink);
+    background:#fff;
+    padding:7px 14px;
+    border-radius:3px;
+    border:2px solid var(--ink);
+    box-shadow:2px 2px 0 var(--ink);
+  }
+  nav.tabs a:hover{ background:var(--yellow); }
+
+  section.entry{
+    margin:56px 0;
+    padding-top:16px;
+    border-top:2px dashed var(--pencil);
+    position:relative;
+  }
+  section.entry .daytag{
+    font-family:'Short Stack', cursive;
+    font-size:15px;
+    color:var(--pencil);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:2px;
+  }
+  h2.entry-title{
+    font-family:'Short Stack', cursive;
+    font-weight:700;
+    font-size:30px;
+    margin:2px 0 4px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  h2.entry-title .num{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:34px; height:34px;
+    border:3px solid var(--ink);
+    border-radius:50%;
+    font-size:17px;
+    flex-shrink:0;
+    background:#fff;
+  }
+  .doodle-underline{
+    border:none;
+    height:2px;
+    background:var(--ink);
+    opacity:0.75;
+    margin:0 0 18px;
+    width:100%;
+  }
+
+  p{line-height:1.6;}
+
+  .kid-voice{
+    padding:6px 0;
+  }
+
+  .layout-with-art{
+    display:flex;
+    gap:24px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .layout-with-art .text-col{ flex:1 1 320px; min-width:260px; }
+  .layout-with-art .art-col{
+    flex:0 0 170px;
+    text-align:center;
+  }
+  .art-caption{
+    font-family:'Short Stack', cursive;
+    font-size:13px;
+    color:var(--pencil);
+    margin-top:2px;
+  }
+
+  .speech-bubble{
+    background:#fff;
+    border:2.5px solid var(--ink);
+    border-radius:14px;
+    padding:12px 18px;
+    position:relative;
+    font-family:'Short Stack', cursive;
+    font-size:17px;
+    max-width:440px;
+    margin:18px 0;
+  }
+  .speech-bubble::after{
+    content:"";
+    position:absolute;
+    bottom:-14px; left:36px;
+    border-width:14px 9px 0 0;
+    border-style:solid;
+    border-color:var(--ink) transparent transparent transparent;
+  }
+  .speech-bubble::before{
+    content:"";
+    position:absolute;
+    bottom:-10.5px; left:38.5px;
+    border-width:11px 7px 0 0;
+    border-style:solid;
+    border-color:#fff transparent transparent transparent;
+    z-index:1;
+  }
+
+  .formula-box{
+    background:#fff;
+    border:2.5px solid var(--ink);
+    border-radius:6px;
+    padding:16px 20px;
+    margin:20px 0;
+    position:relative;
+    box-shadow:5px 5px 0 rgba(27,27,27,0.12);
+  }
+  .formula-box .sticker{
+    position:absolute; top:-14px; left:16px;
+    background:var(--ink);
+    color:#fff;
+    font-family:'Short Stack', cursive;
+    font-weight:700;
+    font-size:13px;
+    padding:3px 10px;
+    border-radius:3px;
+    transform:rotate(-2deg);
+  }
+  .formula{
+    font-family:'Courier Prime', monospace;
+    font-weight:700;
+    font-size:23px;
+    text-align:center;
+    color:var(--purple);
+    margin:10px 0 12px;
+  }
+  .formula-explain{ margin:0; }
+  .formula-explain b{color:var(--pink);}
+
+  .lab-box{
+    background:#fff;
+    border:3px solid var(--ink);
+    border-radius:4px;
+    padding:20px;
+    margin:26px 0;
+    position:relative;
+    box-shadow:6px 6px 0 rgba(27,27,27,0.9);
+  }
+  .lab-box .stamp{
+    position:absolute; top:-14px; right:16px;
+    font-family:'Short Stack', cursive;
+    font-weight:700;
+    color:var(--green);
+    background:#fff;
+    border:3px solid var(--green);
+    padding:2px 10px;
+    border-radius:6px;
+    transform:rotate(-6deg);
+    font-size:13px;
+  }
+  .lab-title{
+    font-family:'Short Stack', cursive;
+    font-weight:700;
+    font-size:20px;
+    margin-top:0;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  canvas{
+    display:block;
+    width:100%;
+    max-width:700px;
+    margin:10px auto;
+    background:#0f1024;
+    border-radius:4px;
+    border:2.5px solid var(--ink);
+    touch-action:none;
+  }
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:center;
+    justify-content:center;
+    margin-top:12px;
+    font-family:'Short Stack', cursive;
+    font-size:15px;
+  }
+  button.doodle-btn{
+    font-family:'Short Stack', cursive;
+    font-weight:700;
+    font-size:15px;
+    background:var(--yellow);
+    border:2.5px solid var(--ink);
+    border-radius:6px;
+    padding:8px 16px;
+    cursor:pointer;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .1s;
+  }
+  button.doodle-btn:hover{ transform:translateY(-2px); }
+  button.doodle-btn:active{ transform:translateY(2px); box-shadow:1px 1px 0 var(--ink);}
+  .readout{
+    font-family:'Courier Prime', monospace;
+    background:var(--ink);
+    color:var(--yellow);
+    padding:6px 12px;
+    border-radius:4px;
+    font-size:14px;
+  }
+  input[type=range]{ width:150px; accent-color:var(--pink); }
+
+  .cat-scene{
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    gap:40px;
+    flex-wrap:wrap;
+    margin-top:14px;
+  }
+  .cat-box{
+    width:150px; height:150px;
+    background:repeating-linear-gradient(45deg,#e4d3ab,#e4d3ab 8px,#d8c290 8px,#d8c290 16px);
+    border:3px solid var(--ink);
+    border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    cursor:pointer;
+    user-select:none;
+  }
+  .cat-box .catface{ position:relative; z-index:0; }
+  .cat-box.closed .catface{ opacity:0; }
+  .cat-box .lid{
+    position:absolute; inset:0;
+    background:#c7a969;
+    border:3px solid var(--ink);
+    border-radius:2px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Short Stack', cursive;
+    font-weight:700;
+    font-size:14px;
+    color:var(--ink);
+    text-align:center;
+    transition:transform .5s ease-in;
+    z-index:1;
+  }
+  .cat-box.open .lid{ transform:translateY(-160%) rotate(-15deg); }
+  .cat-stats{
+    font-family:'Courier Prime', monospace;
+    font-size:14px;
+    text-align:center;
+    margin-top:8px;
+  }
+
+  .entangle-scene{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:50px;
+    margin-top:10px;
+    flex-wrap:wrap;
+  }
+  .sock{
+    width:100px;height:100px;
+    border-radius:10px;
+    border:3px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Courier Prime', monospace;
+    font-weight:700;
+    font-size:34px;
+    cursor:pointer;
+    background:#fff;
+    transition:transform .2s;
+  }
+  .sock:hover{ transform:scale(1.05); }
+  .sock-label{ text-align:center; font-family:'Short Stack', cursive; font-size:14px; margin-top:4px;}
+
+  .fine-print{
+    font-size:14px;
+    color:var(--pencil);
+  }
+
+  footer{
+    text-align:center;
+    margin-top:60px;
+    padding:20px 0 40px;
+    font-family:'Short Stack', cursive;
+    font-size:16px;
+    color:var(--ink2);
+  }
+  .signature{
+    font-family:'Permanent Marker', cursive;
+    font-size:26px;
+    color:var(--purple);
+    display:inline-block;
+    margin-top:8px;
+  }
+  ::selection{ background:var(--yellow); }
+
+  @media (max-width:600px){
+    .page{ padding:0 18px 24px 46px; }
+    .coverband{ margin:0 -18px 0 -46px; padding:26px 18px 26px 20px;}
+    h1.title{ font-size:32px; }
+    .badge{ width:82px;height:82px; font-size:10px; top:12px; right:12px;}
+    .entangle-scene, .cat-scene{ gap:24px; }
+    .layout-with-art{ flex-direction:column; }
+    .art-col{ order:-1; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="filters">
+  <filter id="wobble" x="-30%" y="-30%" width="160%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5"/>
+  </filter>
+</svg>
+
+<div class="page">
+
+  <div class="coverband">
+    <div class="badge">BONUS<br>Kuis Fisika<br>di dalam!</div>
+    <div class="eyebrow">sebuah diary — bukan jurnal, DIARY</div>
+    <h1 class="title">DIARY<br>ANAK KUANTUM</h1>
+    <p class="subtitle">catatan rahasia tentang alam semesta yang aneh banget, ditulis oleh anak yang PRnya kelewat aneh minggu ini.</p>
+  </div>
+
+  <div class="mascot-strip">
+    <svg class="doodle-svg" width="90" height="120" viewBox="0 0 90 120">
+      <circle cx="45" cy="34" r="24" fill="#fff" stroke="#1B1B1B" stroke-width="3"/>
+      <path d="M24 20 L30 6 M34 14 L38 3 M45 12 L47 2 M56 14 L60 4 M64 20 L72 8" stroke="#1B1B1B" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="34" r="2.4" fill="#1B1B1B"/>
+      <circle cx="54" cy="34" r="2.4" fill="#1B1B1B"/>
+      <path d="M35 44 Q45 50 55 44" stroke="#1B1B1B" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <line x1="45" y1="58" x2="45" y2="92" stroke="#1B1B1B" stroke-width="3"/>
+      <line x1="45" y1="66" x2="25" y2="80" stroke="#1B1B1B" stroke-width="3"/>
+      <line x1="45" y1="66" x2="65" y2="80" stroke="#1B1B1B" stroke-width="3"/>
+      <line x1="45" y1="92" x2="30" y2="115" stroke="#1B1B1B" stroke-width="3"/>
+      <line x1="45" y1="92" x2="60" y2="115" stroke="#1B1B1B" stroke-width="3"/>
+    </svg>
+    <div class="speech-bubble" style="margin-bottom:14px;">Namaku <b>Kuanto</b>. Ini diary rahasiaku selama seminggu belajar fisika kuantum. Jangan bilang siapa-siapa.</div>
+  </div>
+
+  <nav class="tabs">
+    <a href="#fluktuasi">Hari 1 · Fluktuasi</a>
+    <a href="#superposisi">Hari 2 · Superposisi</a>
+    <a href="#entanglement">Hari 3 · Entanglement</a>
+    <a href="#terowongan">Hari 4 · Terowongan</a>
+    <a href="#relativitas">Hari 5 · Relativitas</a>
+  </nav>
+
+  <div class="kid-voice">
+    <p>Minggu ini guru IPA-ku kasih PR paling aneh sepanjang sejarah: "pelajari fisika kuantum, lalu ceritakan seolah-olah kamu lagi curhat di diary." Awalnya aku kira ini bakal ngebosenin kayak pelajaran biasa. Ternyata... alam semesta ini jauh lebih aneh dari yang aku kira. Partikel bisa muncul dari kekosongan, kucing bisa "hidup dan mati sekaligus", dan dua benda bisa "ngobrol" walau terpisah galaksi.</p>
+    <p>Tiap halaman ada percobaan yang bisa kamu mainkan sendiri. Yuk ikutin.</p>
+  </div>
+
+  <!-- ================= 1. FLUKTUASI KUANTUM ================= -->
+  <section class="entry" id="fluktuasi">
+    <div class="daytag">Hari Senin — jam istirahat</div>
+    <h2 class="entry-title"><span class="num">1</span> Fluktuasi Kuantum</h2>
+    <hr class="doodle-underline">
+
+    <div class="layout-with-art">
+      <div class="text-col">
+        <p>Hari ini otakku hampir meledak. Kata guruku, <b>ruang hampa itu sebenarnya nggak pernah benar-benar kosong</b>. Bahkan di ruang paling hampa sekalipun, sepasang partikel kecil (namanya "partikel virtual") bisa muncul tiba-tiba dari <i>ketiadaan</i>, terus saling menghancurkan diri lagi dalam waktu super singkat. Kayak popcorn yang meletus terus balik jadi jagung lagi.</p>
+        <div class="speech-bubble">Jadi... kekosongan itu sebenarnya rame? Alam semesta gak pernah beneran diem?!</div>
+      </div>
+      <div class="art-col">
+        <svg class="doodle-svg" width="150" height="150" viewBox="0 0 150 150">
+          <rect x="6" y="6" width="138" height="138" fill="none" stroke="#1B1B1B" stroke-width="2.5" rx="6"/>
+          <circle cx="45" cy="55" r="7" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <circle cx="65" cy="55" r="7" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <path d="M52 55 L58 55" stroke="#1B1B1B" stroke-width="2" stroke-dasharray="2 3"/>
+          <path d="M40 42 L34 32 M70 42 L76 32 M35 60 L25 60 M75 60 L85 60" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="95" cy="100" r="6" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <circle cx="110" cy="105" r="6" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <path d="M100 102 L104 103" stroke="#1B1B1B" stroke-width="2" stroke-dasharray="2 3"/>
+          <text x="20" y="110" font-family="Architects Daughter" font-size="12">poof!</text>
+        </svg>
+        <div class="art-caption">sketsa: partikel muncul lalu lenyap lagi</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <div class="sticker">rumus #1</div>
+      <div class="formula">ΔE · Δt ≥ ħ / 2</div>
+      <p class="formula-explain">Ini namanya <b>Prinsip Ketidakpastian Heisenberg</b> versi energi-waktu. <b>ΔE</b> itu "seberapa nggak pasti energinya", <b>Δt</b> itu "seberapa singkat waktunya", dan <b>ħ</b> (dibaca "h-bar") itu angka kecil banget yang jadi "batas kesabaran" alam semesta. Intinya: alam semesta boleh "minjem" energi dari kekosongan, ASALKAN dibalikin secepat kilat. Makin besar energi yang dipinjam, makin cepat harus dibalikin.</p>
+    </div>
+
+    <div class="lab-box">
+      <div class="stamp">PRAKTIKUM</div>
+      <p class="lab-title">Simulasi: Ruang Hampa yang "Mendidih"</p>
+      <p>Ini simulasi ruang hampa. Geser slider energi, terus lihat apa yang terjadi ke pasangan partikel virtualnya!</p>
+      <canvas id="canvasVacuum" width="700" height="300"></canvas>
+      <div class="controls">
+        <label>Energi pinjaman: <input type="range" id="vacEnergy" min="1" max="10" value="4"></label>
+        <span class="readout" id="vacReadout">ΔE sedang · Δt sedang</span>
+      </div>
+      <p class="fine-print">Semakin besar energi digeser, semakin cepat pasangan partikel muncul dan lenyap lagi — persis seperti rumus di atas.</p>
+    </div>
+  </section>
+
+  <!-- ================= 2. SUPERPOSISI ================= -->
+  <section class="entry" id="superposisi">
+    <div class="daytag">Hari Selasa — pulang sekolah</div>
+    <h2 class="entry-title"><span class="num">2</span> Superposisi</h2>
+    <hr class="doodle-underline">
+
+    <div class="layout-with-art">
+      <div class="text-col">
+        <p>Hari ini aku belajar tentang kucing paling terkenal di dunia fisika: <b>Kucing Schrödinger</b>. Ceritanya gini — ada kucing dimasukin ke kotak tertutup bareng alat yang peluangnya 50:50 bisa "aktif" atau "nggak". Selama kotaknya belum dibuka, si kucing dianggap <b>hidup DAN mati sekaligus</b> — sampai ada yang buka dan "mengukur"nya.</p>
+        <div class="speech-bubble">Tunggu... jadi sebelum aku ngintip, semuanya itu "mungkin"? Baru pas aku liat, alam semesta "milih" salah satu?!</div>
+      </div>
+      <div class="art-col">
+        <svg class="doodle-svg" width="150" height="150" viewBox="0 0 150 150">
+          <ellipse cx="75" cy="80" rx="55" ry="42" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <path d="M75 38 L60 55 L90 55 Z" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <line x1="30" y1="80" x2="10" y2="72" stroke="#1B1B1B" stroke-width="2"/>
+          <line x1="30" y1="86" x2="10" y2="86" stroke="#1B1B1B" stroke-width="2"/>
+          <line x1="120" y1="80" x2="140" y2="72" stroke="#1B1B1B" stroke-width="2"/>
+          <line x1="120" y1="86" x2="140" y2="86" stroke="#1B1B1B" stroke-width="2"/>
+          <circle cx="58" cy="78" r="4" fill="#1B1B1B"/>
+          <path d="M85 74 L98 84 M98 74 L85 84" stroke="#1B1B1B" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M40 100 Q75 112 110 100" stroke="#1B1B1B" stroke-width="2" fill="none"/>
+          <text x="50" y="130" font-family="Architects Daughter" font-size="13">hidup? mati? YA.</text>
+        </svg>
+        <div class="art-caption">sketsa: kucing setengah senyum, setengah X</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <div class="sticker">rumus #2</div>
+      <div class="formula">|ψ⟩ = α|hidup⟩ + β|mati⟩</div>
+      <p class="formula-explain"><b>|ψ⟩</b> ("psi") itu cara nulis "keadaan kuantum" si kucing: campuran dari <b>|hidup⟩</b> dan <b>|mati⟩</b> sekaligus, dengan "bobot" <b>α</b> dan <b>β</b>. Kalau dikuadratkan (|α|² dan |β|²), itu jadi <i>peluang</i> hasil apa yang bakal kamu dapat kalau kotaknya dibuka — totalnya harus 100%. Begitu kotak dibuka (diukur), campuran ini "runtuh" jadi cuma satu hasil.</p>
+    </div>
+
+    <div class="lab-box">
+      <div class="stamp">PRAKTIKUM</div>
+      <p class="lab-title">Coba Sendiri: Kotak Kucing Kuantum</p>
+      <p>Klik kotaknya buat "mengukur"! Sebelum diklik, kucingnya ada dalam superposisi. Coba klik berkali-kali dan lihat statistiknya.</p>
+      <div class="cat-scene">
+        <div class="cat-box closed" id="catBox">
+          <svg class="catface" id="catFace" width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="30" fill="#fff" stroke="#1B1B1B" stroke-width="2.5"/>
+            <path d="M45 15 L33 30 L57 30 Z" fill="#fff" stroke="#1B1B1B" stroke-width="2.5"/>
+            <circle id="eyeL" cx="35" cy="42" r="3" fill="#1B1B1B"/>
+            <circle id="eyeR" cx="55" cy="42" r="3" fill="#1B1B1B"/>
+            <path id="mouth" d="M35 55 Q45 60 55 55" stroke="#1B1B1B" stroke-width="2.5" fill="none"/>
+          </svg>
+          <div class="lid" id="catLid">? kotak tertutup<br>(klik buat ngintip)</div>
+        </div>
+      </div>
+      <div class="cat-stats" id="catStats">Hidup: 0 &nbsp;|&nbsp; Mati: 0 &nbsp;|&nbsp; Total: 0</div>
+      <div class="controls">
+        <button class="doodle-btn" id="catReset">Tutup &amp; ulang kotak</button>
+      </div>
+      <p class="fine-print">Coba klik 30-40 kali. Perbandingannya bakal mendekati 50:50 — sesuai bobot α dan β di rumus tadi!</p>
+    </div>
+  </section>
+
+  <!-- ================= 3. ENTANGLEMENT ================= -->
+  <section class="entry" id="entanglement">
+    <div class="daytag">Hari Rabu — sebelum tidur</div>
+    <h2 class="entry-title"><span class="num">3</span> Kuantum Entanglement</h2>
+    <hr class="doodle-underline">
+
+    <div class="layout-with-art">
+      <div class="text-col">
+        <p>Ini yang paling bikin merinding. Kalau dua partikel "terjalin" (entangled), terus dipisah sejauh apapun — bahkan sampai ujung galaksi — begitu kamu ukur partikel pertama, partikel kedua LANGSUNG "tau" dan hasilnya cocok, tanpa jeda waktu. Einstein sendiri menyebutnya <i>"spooky action at a distance"</i>, aksi seram dari jarak jauh.</p>
+        <div class="speech-bubble">Analogi paling gampang: sepasang kaus kaki dikirim ke dua kotak beda planet. Begitu kotakmu dibuka dan dapet kaus kaki KIRI, kamu langsung tau punya temanmu pasti KANAN — walau dia belum buka kotaknya!</div>
+      </div>
+      <div class="art-col">
+        <svg class="doodle-svg" width="150" height="150" viewBox="0 0 150 150">
+          <rect x="10" y="45" width="40" height="34" rx="6" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <rect x="100" y="45" width="40" height="34" rx="6" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <path d="M50 62 Q75 20 100 62" stroke="#1B1B1B" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+          <text x="18" y="66" font-family="Courier Prime" font-size="16">↑</text>
+          <text x="112" y="66" font-family="Courier Prime" font-size="16">↓</text>
+          <text x="30" y="115" font-family="Architects Daughter" font-size="12">A</text>
+          <text x="120" y="115" font-family="Architects Daughter" font-size="12">B</text>
+          <text x="35" y="135" font-family="Architects Daughter" font-size="11">instan, walau jauh!</text>
+        </svg>
+        <div class="art-caption">sketsa: dua kotak "ngobrol" instan</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <div class="sticker">rumus #3</div>
+      <div class="formula">|ψ⟩ = (1/√2) ( |↑↓⟩ − |↓↑⟩ )</div>
+      <p class="formula-explain">Ini disebut <b>Bell state</b>, contoh keadaan dua partikel yang saling terjalin sempurna. Artinya: kedua partikel ada dalam campuran "A naik & B turun" ATAU "A turun & B naik" — TAPI belum ditentukan yang mana sampai diukur. Angka <b>1/√2</b> cuma "penyeimbang" supaya total peluangnya tetap 100%. Begitu satu diukur, yang satunya otomatis kebalikannya — instan.</p>
+    </div>
+
+    <div class="lab-box">
+      <div class="stamp">PRAKTIKUM</div>
+      <p class="lab-title">Coba Sendiri: Sepasang Partikel Terjalin</p>
+      <p>Klik "Pisahkan partikel", lalu klik salah satu kotak buat mengukurnya. Lihat apa yang terjadi ke pasangannya secara instan!</p>
+      <div class="entangle-scene">
+        <div>
+          <div class="sock" id="sockA">?</div>
+          <div class="sock-label">Partikel A<br>(di Bumi)</div>
+        </div>
+        <div style="font-family:'Short Stack',cursive; font-size:20px;">⇢ terjalin ⇠</div>
+        <div>
+          <div class="sock" id="sockB">?</div>
+          <div class="sock-label">Partikel B<br>(di galaksi sebelah)</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="doodle-btn" id="entSeparate">Pisahkan partikel</button>
+        <button class="doodle-btn" id="entReset">Ulangi</button>
+      </div>
+      <p class="fine-print" id="entStatus">Klik "Pisahkan partikel" dulu, baru klik salah satu kotaknya.</p>
+    </div>
+  </section>
+
+  <!-- ================= 4. TEROWONGAN KUANTUM ================= -->
+  <section class="entry" id="terowongan">
+    <div class="daytag">Hari Kamis — di kantin</div>
+    <h2 class="entry-title"><span class="num">4</span> Terowongan Kuantum</h2>
+    <hr class="doodle-underline">
+
+    <div class="layout-with-art">
+      <div class="text-col">
+        <p>Bayangin kamu lempar bola ke tembok. Di dunia normal, kalau bolanya nggak cukup kuat, ya mental balik. Tapi di dunia kuantum, partikel kecil punya peluang buat <b>nembus tembok tanpa punya cukup energi buat "melompatinya"</b> — seolah jalan tembus terowongan rahasia yang nggak keliatan. Ini dipakai di alat sungguhan, kayak mikroskop STM dan reaktor fusi di dalam Matahari.</p>
+        <div class="speech-bubble">Jadi kalau aku ini partikel, ada peluang aku bisa nembus tembok kamar tanpa buka pintu?! (peluangnya super kecil buat benda sebesar aku, tapi TETAP ADA)</div>
+      </div>
+      <div class="art-col">
+        <svg class="doodle-svg" width="150" height="150" viewBox="0 0 150 150">
+          <rect x="65" y="20" width="20" height="110" fill="none" stroke="#1B1B1B" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <circle cx="30" cy="70" r="8" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <circle cx="115" cy="70" r="8" fill="none" stroke="#1B1B1B" stroke-width="2.5"/>
+          <path d="M42 70 Q75 55 103 70" stroke="#1B1B1B" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
+          <text x="55" y="145" font-family="Architects Daughter" font-size="12">tembus!</text>
+        </svg>
+        <div class="art-caption">sketsa: bola nembus tembok</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <div class="sticker">rumus #4</div>
+      <div class="formula">T ≈ e^(−2κL) &nbsp;,&nbsp; κ = √(2m(V−E)) / ħ</div>
+      <p class="formula-explain"><b>T</b> itu "peluang tembus" (transmission). <b>L</b> itu tebal tembok/penghalang, <b>V</b> itu tinggi/kekuatan tembok, dan <b>E</b> itu energi si partikel. Makin <b>tebal</b> atau makin <b>tinggi</b> tembok dibanding energi partikel, makin kecil <i>secara eksponensial</i> peluang buat tembus. Tapi peluangnya nggak pernah nol — makanya kadang partikel beneran "muncul" di sisi lain!</p>
+    </div>
+
+    <div class="lab-box">
+      <div class="stamp">PRAKTIKUM</div>
+      <p class="lab-title">Coba Sendiri: Tembak Tembok Kuantum</p>
+      <p>Atur ketebalan tembok, lalu tembakkan partikel berkali-kali. Kadang mental, kadang malah nembus!</p>
+      <canvas id="canvasTunnel" width="700" height="240"></canvas>
+      <div class="controls">
+        <label>Tebal tembok: <input type="range" id="wallWidth" min="20" max="120" value="55"></label>
+        <button class="doodle-btn" id="fireParticle">Tembak partikel</button>
+        <span class="readout" id="tunnelReadout">Tembus: 0 · Mental: 0</span>
+      </div>
+      <p class="fine-print">Makin tebal temboknya, makin jarang partikel berhasil tembus — persis seperti prediksi rumus T di atas.</p>
+    </div>
+  </section>
+
+  <!-- ================= 5. RELATIVITAS UMUM ================= -->
+  <section class="entry" id="relativitas">
+    <div class="daytag">Hari Jumat — BONUS! (bukan kuantum, tapi tetep keren)</div>
+    <h2 class="entry-title"><span class="num">5</span> Relativitas Umum Einstein</h2>
+    <hr class="doodle-underline">
+
+    <div class="layout-with-art">
+      <div class="text-col">
+        <p>Ini bukan bagian dari fisika kuantum, tapi guruku bilang wajib disebut karena sama-sama "mengubah total cara manusia mikirin alam semesta". Kata Einstein, <b>gravitasi itu bukan "tarikan"</b>, melainkan efek dari <b>ruang dan waktu yang melengkung</b> karena adanya massa. Bayangin kasur trampolin: taruh bola bowling di tengah, permukaannya melengkung. Kelereng yang digelindingkan di dekatnya akan "belok" mengikuti lengkungan itu — bukan ditarik, tapi permukaannya emang melengkung!</p>
+        <div class="speech-bubble">Jadi Bumi ngelilingin Matahari bukan karena ditarik tali gaib, tapi karena Matahari bikin ruang-waktu di sekitarnya melengkung, dan Bumi cuma "jalan lurus" di jalur yang melengkung itu?</div>
+      </div>
+      <div class="art-col">
+        <svg class="doodle-svg" width="150" height="150" viewBox="0 0 150 150">
+          <path d="M10 40 Q75 20 140 40" stroke="#1B1B1B" stroke-width="1.6" fill="none"/>
+          <path d="M10 60 Q75 50 140 60 Q75 100 10 60" stroke="#1B1B1B" stroke-width="1.6" fill="none"/>
+          <path d="M10 90 Q75 130 140 90" stroke="#1B1B1B" stroke-width="1.6" fill="none"/>
+          <path d="M30 30 Q75 75 30 130" stroke="#1B1B1B" stroke-width="1.4" fill="none"/>
+          <path d="M75 25 Q75 75 75 135" stroke="#1B1B1B" stroke-width="1.4" fill="none"/>
+          <path d="M120 30 Q75 75 120 130" stroke="#1B1B1B" stroke-width="1.4" fill="none"/>
+          <circle cx="75" cy="72" r="12" fill="#fff" stroke="#1B1B1B" stroke-width="2.5"/>
+          <circle cx="118" cy="50" r="4" fill="none" stroke="#1B1B1B" stroke-width="2"/>
+        </svg>
+        <div class="art-caption">sketsa: ruang-waktu melengkung</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <div class="sticker">rumus #5</div>
+      <div class="formula">G_μν = (8πG / c⁴) T_μν</div>
+      <p class="formula-explain">Ini <b>Persamaan Medan Einstein</b>. Sisi kiri (<b>G_μν</b>) menjelaskan <i>seberapa melengkung</i> bentuk ruang-waktu di suatu tempat, sisi kanan (<b>T_μν</b>) menjelaskan <i>seberapa banyak massa/energi</i> yang ada di sana. <b>G</b> dan <b>c</b> cuma konstanta tetap. Intinya: <b>"massa/energi memberitahu ruang-waktu bagaimana harus melengkung, dan lengkungan ruang-waktu memberitahu benda bagaimana harus bergerak."</b></p>
+    </div>
+
+    <div class="formula-box">
+      <div class="sticker">rumus tambahan</div>
+      <div class="formula">Δt' = Δt / √(1 − 2GM/(rc²))</div>
+      <p class="formula-explain">Ini rumus <b>dilatasi waktu gravitasi</b>: waktu berjalan sedikit lebih <b>lambat</b> makin dekat kamu ke benda bermassa besar (M), dengan <b>r</b> jarak dari pusatnya. Ini alasan satelit GPS harus dikoreksi jamnya tiap hari — waktu di orbit berjalan sedikit lebih cepat dibanding waktu di permukaan Bumi!</p>
+    </div>
+
+    <div class="lab-box">
+      <div class="stamp">PRAKTIKUM</div>
+      <p class="lab-title">Coba Sendiri: Lengkungan Ruang-Waktu</p>
+      <p>Geser massa "matahari" di tengah, lalu klik di kanvas buat lempar "planet" kecil dan lihat lintasannya melengkung mengikuti kelengkungan ruang!</p>
+      <canvas id="canvasGravity" width="700" height="340"></canvas>
+      <div class="controls">
+        <label>Massa Matahari: <input type="range" id="sunMass" min="20" max="90" value="55"></label>
+        <button class="doodle-btn" id="gravReset">Bersihkan planet</button>
+        <span class="readout">klik di kanvas buat lempar planet →</span>
+      </div>
+      <p class="fine-print">Garis jaring mewakili "kain" ruang-waktu. Makin berat massanya, makin dalam lengkungannya, makin gampang planet kecil terjebak berorbit atau tertarik jatuh.</p>
+    </div>
+  </section>
+
+  <div class="kid-voice" style="margin-top:50px;">
+    <p><b>Catatan penutup:</b> Fisika kuantum itu emang keliatan gila — partikel muncul dari kekosongan, kucing hidup-mati bareng, dua partikel "ngobrol" instan walau jauh, dan benda bisa nembus tembok. Tapi semua ini udah dibuktikan lewat eksperimen sungguhan, dan dipakai di teknologi sehari-hari (laser, MRI, chip komputer, GPS). Sampai ketemu di diary selanjutnya!</p>
+  </div>
+
+  <footer>
+    tamat (buat sekarang) —
+    <div class="signature">Kuanto ✦</div>
+  </footer>
+
+</div>
+
+<script>
+// ============ 1. VACUUM FLUCTUATION ============
+(function(){
+  const canvas = document.getElementById('canvasVacuum');
+  const ctx = canvas.getContext('2d');
+  const energySlider = document.getElementById('vacEnergy');
+  const readout = document.getElementById('vacReadout');
+  let particles = [];
+
+  function spawnPair(){
+    const energy = parseInt(energySlider.value);
+    const lifespan = Math.max(10, 90 - energy*7);
+    const x = 40 + Math.random()*(canvas.width-80);
+    const y = 40 + Math.random()*(canvas.height-80);
+    const angle = Math.random()*Math.PI*2;
+    const speed = 0.4 + energy*0.12;
+    particles.push({x,y, vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, age:0, life:lifespan, color:'#7FE0FF'});
+    particles.push({x,y, vx:-Math.cos(angle)*speed, vy:-Math.sin(angle)*speed, age:0, life:lifespan, color:'#FF8FB1'});
+  }
+
+  function loop(){
+    ctx.fillStyle = 'rgba(15,16,36,0.25)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    if(Math.random() < 0.06 + parseInt(energySlider.value)*0.01){
+      spawnPair();
+    }
+
+    particles.forEach(p=>{
+      p.x += p.vx; p.y += p.vy; p.age++;
+      const t = p.age/p.life;
+      const alpha = Math.sin(Math.PI * Math.min(t,1)) ;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y, 4, 0, Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(alpha,0);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    particles = particles.filter(p=>p.age < p.life);
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  energySlider.addEventListener('input', ()=>{
+    const e = parseInt(energySlider.value);
+    const dt = Math.max(10, 90 - e*7);
+    readout.textContent = `ΔE = ${e} · Δt ≈ ${dt} (energi besar → waktu hidup singkat)`;
+  });
+  energySlider.dispatchEvent(new Event('input'));
+})();
+
+// ============ 2. SCHRODINGER CAT ============
+(function(){
+  const box = document.getElementById('catBox');
+  const lid = document.getElementById('catLid');
+  const stats = document.getElementById('catStats');
+  const resetBtn = document.getElementById('catReset');
+  const eyeL = document.getElementById('eyeL');
+  const eyeR = document.getElementById('eyeR');
+  const mouth = document.getElementById('mouth');
+  let alive=0, dead=0, measured=false;
+
+  function setDead(){
+    eyeL.outerHTML = '<path id="eyeL" d="M31 39 L39 45 M39 39 L31 45" stroke="#1B1B1B" stroke-width="2.5" stroke-linecap="round"/>';
+    eyeR.outerHTML = '<path id="eyeR" d="M51 39 L59 45 M59 39 L51 45" stroke="#1B1B1B" stroke-width="2.5" stroke-linecap="round"/>';
+    mouth.setAttribute('d','M35 58 Q45 52 55 58');
+  }
+  function setAlive(){
+    eyeL.outerHTML = '<circle id="eyeL" cx="35" cy="42" r="3" fill="#1B1B1B"/>';
+    eyeR.outerHTML = '<circle id="eyeR" cx="55" cy="42" r="3" fill="#1B1B1B"/>';
+    mouth.setAttribute('d','M35 55 Q45 60 55 55');
+  }
+
+  box.addEventListener('click', ()=>{
+    if(measured) return;
+    measured = true;
+    const isAlive = Math.random() < 0.5;
+    if(isAlive){ setAlive(); alive++; } else { setDead(); dead++; }
+    box.classList.remove('closed');
+    box.classList.add('open');
+    lid.innerHTML = isAlive ? 'HIDUP!' : 'mati...';
+    stats.textContent = `Hidup: ${alive} | Mati: ${dead} | Total: ${alive+dead}`;
+  });
+
+  resetBtn.addEventListener('click', ()=>{
+    measured = false;
+    box.classList.remove('open');
+    box.classList.add('closed');
+    lid.innerHTML = '? kotak tertutup<br>(klik buat ngintip)';
+    setAlive();
+  });
+})();
+
+// ============ 3. ENTANGLEMENT ============
+(function(){
+  const sockA = document.getElementById('sockA');
+  const sockB = document.getElementById('sockB');
+  const sepBtn = document.getElementById('entSeparate');
+  const resetBtn = document.getElementById('entReset');
+  const status = document.getElementById('entStatus');
+  let separated = false, measuredA=false, measuredB=false, hidden=null;
+
+  function resetVisual(){
+    sockA.textContent = '?'; sockB.textContent = '?';
+    measuredA=false; measuredB=false;
+  }
+
+  sepBtn.addEventListener('click', ()=>{
+    separated = true;
+    hidden = Math.random() < 0.5 ? ['↑','↓'] : ['↓','↑'];
+    resetVisual();
+    status.textContent = 'Terjalin & terpisah! Sekarang klik salah satu kotak untuk mengukurnya.';
+  });
+
+  function measure(which){
+    if(!separated){
+      status.textContent = 'Pisahkan dulu partikelnya ya!';
+      return;
+    }
+    if(measuredA || measuredB){
+      status.textContent = 'Sudah diukur. Klik "Ulangi" buat coba lagi.';
+      return;
+    }
+    measuredA = true; measuredB = true;
+    sockA.textContent = hidden[0];
+    sockB.textContent = hidden[1];
+    status.textContent = `Kamu ukur partikel ${which}, hasilnya "${which==='A'?hidden[0]:hidden[1]}" — dan partikel satunya LANGSUNG jadi "${which==='A'?hidden[1]:hidden[0]}", walau belum pernah disentuh!`;
+  }
+
+  sockA.addEventListener('click', ()=>measure('A'));
+  sockB.addEventListener('click', ()=>measure('B'));
+
+  resetBtn.addEventListener('click', ()=>{
+    separated = false;
+    resetVisual();
+    status.textContent = 'Klik "Pisahkan partikel" dulu, baru klik salah satu kotaknya.';
+  });
+})();
+
+// ============ 4. QUANTUM TUNNELING ============
+(function(){
+  const canvas = document.getElementById('canvasTunnel');
+  const ctx = canvas.getContext('2d');
+  const wallSlider = document.getElementById('wallWidth');
+  const fireBtn = document.getElementById('fireParticle');
+  const readout = document.getElementById('tunnelReadout');
+  let tunneled=0, bounced=0;
+  let bullets = [];
+  const wallX = 320;
+  const groundY = canvas.height/2;
+
+  function wallWidth(){ return parseInt(wallSlider.value); }
+  function probability(){
+    const L = wallWidth();
+    return Math.exp(-L/40);
+  }
+
+  function drawStatic(){
+    ctx.fillStyle = '#0f1024';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = 'rgba(140,122,230,0.55)';
+    ctx.fillRect(wallX, 30, wallWidth(), canvas.height-60);
+    ctx.strokeStyle = '#C9D7F5';
+    ctx.strokeRect(wallX, 30, wallWidth(), canvas.height-60);
+    ctx.fillStyle = '#C9D7F5';
+    ctx.font = '13px monospace';
+    ctx.fillText('TEMBOK', wallX+8, 22);
+    ctx.fillStyle = '#7FE0FF';
+    ctx.fillText(`Peluang tembus (T) ≈ ${(probability()*100).toFixed(1)}%`, 20, 22);
+  }
+
+  function fire(){
+    const willTunnel = Math.random() < probability();
+    bullets.push({x:30, y:groundY, vx:4, willTunnel, state:'flying'});
+  }
+
+  function loop(){
+    drawStatic();
+    bullets.forEach(b=>{
+      if(b.state==='flying'){
+        b.x += b.vx;
+        if(b.x >= wallX && b.x <= wallX+wallWidth()){
+          if(b.state==='flying'){
+            b.state = b.willTunnel ? 'tunneling' : 'bouncing';
+          }
+        }
+        if(b.state==='bouncing'){ b.vx = -Math.abs(b.vx); }
+      } else if(b.state==='tunneling'){
+        b.x += b.vx;
+        if(b.x > wallX+wallWidth() && !b.counted){
+          b.counted = true; b.state='flying'; tunneled++;
+          readout.textContent = `Tembus: ${tunneled} · Mental: ${bounced}`;
+        }
+      } else if(b.state==='bouncing'){
+        b.x += b.vx;
+        if(b.x < wallX && !b.counted){
+          b.counted = true; bounced++;
+          readout.textContent = `Tembus: ${tunneled} · Mental: ${bounced}`;
+        }
+      }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 7, 0, Math.PI*2);
+      ctx.fillStyle = b.willTunnel ? '#FFD23F' : '#FF6B9D';
+      ctx.fill();
+    });
+    bullets = bullets.filter(b => b.x > -20 && b.x < canvas.width+20);
+    requestAnimationFrame(loop);
+  }
+  loop();
+  fireBtn.addEventListener('click', fire);
+})();
+
+// ============ 5. GENERAL RELATIVITY GRAVITY WELL ============
+(function(){
+  const canvas = document.getElementById('canvasGravity');
+  const ctx = canvas.getContext('2d');
+  const massSlider = document.getElementById('sunMass');
+  const resetBtn = document.getElementById('gravReset');
+  const cx = canvas.width/2, cy = canvas.height/2;
+  let planets = [];
+  const GRID = 26;
+
+  function mass(){ return parseInt(massSlider.value); }
+
+  function warpedY(x, y){
+    const dx = x-cx, dy = y-cy;
+    const dist = Math.sqrt(dx*dx+dy*dy);
+    const warp = (mass()*900) / (dist*dist + 900);
+    return y + warp;
+  }
+
+  function drawGrid(){
+    ctx.fillStyle = '#0f1024';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle = 'rgba(150,180,255,0.55)';
+    ctx.lineWidth = 1;
+    for(let x=0; x<=canvas.width; x+=GRID){
+      ctx.beginPath();
+      for(let y=0; y<=canvas.height; y+=6){
+        const wy = warpedY(x,y);
+        if(y===0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+    for(let y=0; y<=canvas.height; y+=GRID){
+      ctx.beginPath();
+      for(let x=0; x<=canvas.width; x+=6){
+        const wy = warpedY(x,y);
+        if(x===0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+    const r = 10 + mass()*0.3;
+    const grad = ctx.createRadialGradient(cx,cy,2,cx,cy,r);
+    grad.addColorStop(0,'#FFF3B0');
+    grad.addColorStop(1,'#FFB03A');
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function step(){
+    drawGrid();
+    planets.forEach(p=>{
+      const dx = cx-p.x, dy = cy-p.y;
+      const distSq = dx*dx+dy*dy;
+      const dist = Math.sqrt(distSq)||1;
+      const force = (mass()*3.2)/distSq;
+      p.vx += force*dx/dist;
+      p.vy += force*dy/dist;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.trail.push({x:p.x,y:p.y});
+      if(p.trail.length>60) p.trail.shift();
+
+      ctx.beginPath();
+      p.trail.forEach((t,i)=>{
+        if(i===0) ctx.moveTo(t.x,t.y); else ctx.lineTo(t.x,t.y);
+      });
+      ctx.strokeStyle = 'rgba(255,107,157,0.5)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,6,0,Math.PI*2);
+      ctx.fillStyle = '#5FB88A';
+      ctx.fill();
+    });
+    planets = planets.filter(p => p.x>-100 && p.x<canvas.width+100 && p.y>-100 && p.y<canvas.height+100);
+    requestAnimationFrame(step);
+  }
+  step();
+
+  canvas.addEventListener('click', (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width/rect.width;
+    const scaleY = canvas.height/rect.height;
+    const x = (e.clientX-rect.left)*scaleX;
+    const y = (e.clientY-rect.top)*scaleY;
+    const dx = cx-x, dy = cy-y;
+    const dist = Math.sqrt(dx*dx+dy*dy)||1;
+    const speed = 2.2;
+    planets.push({x,y, vx: -dy/dist*speed, vy: dx/dist*speed, trail:[]});
+  });
+
+  resetBtn.addEventListener('click', ()=>{ planets = []; });
+})();
+</script>
+</body>
+</html>
